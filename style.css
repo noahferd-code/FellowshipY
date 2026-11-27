@@ -1,0 +1,241 @@
+/* The Fellowship of the Y -- phone-first retro style */
+:root {
+  --fg: #f2f2f2;
+  --dim: #8a8a8a;
+  --line: #444;
+  --accent: #ffd34d;
+  --bad: #ff6b6b;
+  --good: #7cfc7c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: #000;
+  color: var(--fg);
+  font-family: "Courier New", Courier, monospace;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+body { display: flex; justify-content: center; }
+
+#app {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+.screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.btn {
+  border: 3px solid var(--fg);
+  background: #000;
+  padding: 12px 18px;
+  min-height: 50px;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.btn:active:not(:disabled), .btn.chosen { background: var(--fg); color: #000; }
+.btn:disabled { opacity: .3; cursor: default; }
+.btn.big { font-size: 22px; padding: 14px 40px; }
+
+/* ---------- title ---------- */
+.title { justify-content: center; align-items: center; padding: 0; }
+.title-art { position: relative; max-width: 100%; max-height: 100%; }
+.title-art img { display: block; max-width: 100%; max-height: 100vh; max-height: 100dvh; }
+/* sits over the "PRESS START" words (about 92% down the picture) and hides them */
+.title-art .btn {
+  position: absolute;
+  left: 50%;
+  top: 92%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  background: #000;
+  animation: blink-solid 1.2s steps(1, end) infinite;
+}
+/* blinks the text and border only; the black fill stays so the words underneath stay hidden */
+@keyframes blink-solid { 50% { color: #555; border-color: #555; } }
+/* hard on/off blink -- no smooth fading */
+@keyframes blink { 50% { opacity: .35; } }
+
+/* ---------- party select ---------- */
+.select { gap: 8px; }
+.select h2 { text-align: center; font-size: 22px; }
+.select .count { text-align: center; color: var(--dim); font-size: 15px; }
+.select .count.full { color: var(--accent); }
+.roster {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-content: start;
+  padding: 2px;
+}
+.card {
+  position: relative;
+  border: 2px solid var(--line);
+  padding: 8px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.card img { width: 68px; height: 68px; }
+.card .name { font-weight: bold; font-size: 15px; }
+.card .cls { font-size: 12px; color: var(--dim); }
+.card .order {
+  position: absolute; top: 3px; left: 6px;
+  color: var(--accent); font-weight: bold; font-size: 15px;
+}
+.card.picked { border-color: var(--accent); background: #000; }
+.card.picked .cls { color: var(--accent); }
+.select .btn { width: 100%; }
+
+/* ---------- battle ---------- */
+.battle { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); gap: 6px; }
+
+.enemies {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 112px;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 2px;
+  border: 2px solid transparent;
+}
+.enemies .unit { flex: 0 1 84px; min-width: 0; }
+.enemies .unit .spr, .enemies .unit img { max-width: 100%; height: auto; }
+.enemies .unit .s-big { max-width: none; }
+
+/* sprite wrapper (shakes and flashes red when hit) */
+.spr { display: block; }
+.unit .uname { font-size: 12px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.unit .hp { font-size: 13px; font-weight: bold; }
+.unit .tag { font-size: 10px; color: var(--accent); }
+.unit .tag:empty { display: none; }
+
+.s-small { width: 48px; height: 48px; }   /* 16px goblin, x3 */
+.s-med   { width: 68px; height: 68px; }   /* 34px sprites, x2 */
+.s-big   { width: 128px; height: 128px; } /* 64px troll, x2 */
+
+.unit.active { border-color: var(--accent); }
+.unit.targetable { border-color: var(--fg); border-style: dashed; animation: blink .8s steps(1, end) infinite; }
+.unit.picked { border-color: var(--accent); border-style: solid; animation: none; }
+.unit.dead { opacity: .22; }
+.unit.dead .hp { color: var(--bad); }
+.unit.hit .spr { animation: flash-yellow .48s steps(1, end); }
+.unit.hit .hp { color: var(--bad); }
+.unit.healed .hp { color: var(--good); }
+/* white lines -> yellow, black stays black; hard on/off, no fading */
+@keyframes flash-yellow {
+  0%   { filter: brightness(.9) sepia(1) saturate(12) hue-rotate(-8deg); }
+  33%  { filter: none; }
+  50%  { filter: brightness(.9) sepia(1) saturate(12) hue-rotate(-8deg); }
+  83%  { filter: none; }
+  100% { filter: none; }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
+  text-align: center;
+}
+.prompt { font-size: 14px; min-height: 1.3em; }
+.buttons { display: flex; justify-content: center; gap: 10px; }
+.buttons .btn { flex: 1; max-width: 190px; font-size: 15px; padding: 8px 6px; min-height: 46px; }
+
+.party {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.log {
+  flex: 1;
+  min-height: 70px;
+  overflow-y: auto;
+  border: 2px solid var(--line);
+  padding: 6px 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: #070707;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.log .header { color: var(--accent); }
+.log .death { color: var(--bad); }
+.log .sep { color: var(--dim); }
+.log .header, .log .sep { white-space: nowrap; overflow: hidden; }
+
+/* ---------- splash / end screens ---------- */
+.splash, .end { justify-content: center; align-items: center; text-align: center; gap: 22px; }
+.splash { gap: 18px; }
+.splash img { max-width: 100%; min-height: 0; flex: 0 1 auto; max-height: 62dvh; object-fit: contain; }
+.caption {
+  font-size: 18px;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  padding: 0 6px;
+}
+/* retro RPG text window */
+.splash .story-text {
+  width: 100%;
+  max-height: 75dvh;
+  overflow-y: auto;
+  border: 3px solid var(--fg);
+  padding: 16px 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.splash .story-text p + p { margin-top: 1em; }
+.splash.text-only { gap: 32px; }
+.end h1 { font-size: 34px; line-height: 1.3; }
+.end.win h1 { color: var(--accent); font-size: 46px; letter-spacing: 3px; }
+.end.lose h1 { color: var(--bad); }
+.end p { color: var(--dim); font-size: 16px; }
+.end p.caption { color: var(--fg); font-size: 17px; }
+.end.win { gap: 16px; }
+.end .victory-img { width: 100%; max-height: 45dvh; object-fit: contain; }
+.end .choices { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 280px; }
