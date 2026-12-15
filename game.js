@@ -65,6 +65,7 @@ const VICTORY = {
 const PARTY_SIZE = 6;
 const ENEMY_DELAY = 650;   // ms pause so enemy turns can be followed
 const END_DELAY = 1800;
+const HIT_FLASH_MS = 1000; // keep in step with the flash-yellow animation in style.css
 
 const SPRITE_SIZE = { Goblin: 's-small', Troll: 's-big' };   // everything else is s-med
 
@@ -442,14 +443,20 @@ function unitHtml(u, side, i) {
   if (u === game.active) classes.push('active');
   if (game.picks.includes(u)) classes.push('picked');
   else if (isPlayerTurn() && side === targetSide() && u.isAlive()) classes.push('targetable');
-  if (u.health < u.shownHealth) { classes.push('hit'); game.someoneHit = true; }
+  const now = performance.now();
+  if (u.health < u.shownHealth) { u.hitAt = now; game.someoneHit = true; }
+  // The battle is redrawn as soon as the next turn starts, so pick the flash up
+  // where it left off instead of losing it.
+  const hitAge = now - (u.hitAt ?? -Infinity);
+  const flashing = hitAge < HIT_FLASH_MS;
+  if (flashing) classes.push('hit');
   if (u.health > u.shownHealth) classes.push('healed');
   u.shownHealth = u.health;
 
   const size = SPRITE_SIZE[u.sprite] || 's-med';
   const tag = u.status === 'incapacitated' ? 'stunned' : '';
   return `
-    <button class="${classes.join(' ')}" data-act="target" data-side="${side}" data-i="${i}">
+    <button class="${classes.join(' ')}" data-act="target" data-side="${side}" data-i="${i}"${flashing ? ` style="--hit-age: -${Math.round(hitAge)}ms"` : ''}>
       <span class="spr"><img class="px ${size}" src="${spritePath(u.sprite)}" alt=""></span>
       <span class="uname">${u.name}</span>
       <span class="hp">HP ${Math.max(0, u.health)}</span>

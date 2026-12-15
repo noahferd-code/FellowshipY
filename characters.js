@@ -182,7 +182,7 @@ class Wizard extends PlayerCharacter {
   // Special Ability
   special(others) {
     if (!this.hasSp('not enough magic points')) return false;
-    const damage = Math.max(1, this.wis);   // fix: wisdom 0 or below used to do 0 or heal
+    const damage = randint(1, 4) + this.wis;   // one roll, dealt to every enemy
     for (const other of others) other.health -= damage;
     print(`${this.name} hit everyone for ${damage} damage`);
     for (const other of others) reportHealth(other);  // fix: checks every enemy, not just the last
