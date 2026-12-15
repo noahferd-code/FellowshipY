@@ -140,7 +140,7 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .enemies .unit .spr, .enemies .unit img { max-width: 100%; height: auto; }
 .enemies .unit .s-big { max-width: none; }
 
-/* sprite wrapper (shakes and flashes red when hit) */
+/* sprite wrapper (flashes yellow when hit) */
 .spr { display: block; }
 .unit .uname { font-size: 12px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .unit .hp { font-size: 13px; font-weight: bold; }
@@ -156,16 +156,19 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .unit.picked { border-color: var(--accent); border-style: solid; animation: none; }
 .unit.dead { opacity: .22; }
 .unit.dead .hp { color: var(--bad); }
-.unit.hit .spr { animation: flash-yellow .48s steps(1, end); }
+/* --hit-age (set in game.js) resumes the flash after a redraw */
+.unit.hit .spr { animation: flash-yellow 1s steps(1, end) var(--hit-age, 0ms); }
+/* a finishing blow stays bright until its flash is over, then dims */
+.unit.dead.hit { animation: stay-bright 1s steps(1, end) var(--hit-age, 0ms); }
+@keyframes stay-bright { from, to { opacity: 1; } }
 .unit.hit .hp { color: var(--bad); }
 .unit.healed .hp { color: var(--good); }
-/* white lines -> yellow, black stays black; hard on/off, no fading */
+/* swaps between a solid yellow block (black figure) and a yellow figure on black.
+   Three blocks in one second: don't go faster, for photosensitive players. */
 @keyframes flash-yellow {
-  0%   { filter: brightness(.9) sepia(1) saturate(12) hue-rotate(-8deg); }
-  33%  { filter: none; }
-  50%  { filter: brightness(.9) sepia(1) saturate(12) hue-rotate(-8deg); }
-  83%  { filter: none; }
-  100% { filter: none; }
+  0%, 34%, 68%  { filter: invert(1) brightness(.9) sepia(1) saturate(12) hue-rotate(-8deg); }
+  17%, 51%, 85% { filter: brightness(.9) sepia(1) saturate(12) hue-rotate(-8deg); }
+  100%          { filter: none; }
 }
 
 .actions {
